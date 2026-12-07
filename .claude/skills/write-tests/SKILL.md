@@ -30,6 +30,7 @@ Vzorec: `frontend/src/Viewings.test.tsx`.
 - Vitest + Testing Library, `userEvent` za klike.
 - `vi.mock("./session", ...)` z `useSession`, `request: vi.fn()`, `ApiError`.
 - Komponente z usmerjanjem ovij v `<MemoryRouter>`.
+- jsdom nima `showModal`/`close`: test z `Modal` ali `ConfirmDialog` ju mora nadomestiti (glej `Viewings.test.tsx`).
 - Išči po vlogi in vidnem besedilu (`findByRole`), ne po CSS razredih.
 - Preveri klic `request` (pot, metoda) in kar vidi uporabnik.
 

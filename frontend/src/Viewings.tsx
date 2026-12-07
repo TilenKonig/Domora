@@ -673,7 +673,35 @@ export function CloseListing({
     </section>
   );
 }
-function PersonalRequestCard({ value: r }: { value: PersonalRequest }) {
+function PersonalRequestCard({
+  value: r,
+  onChanged,
+}: {
+  value: PersonalRequest;
+  onChanged: () => void;
+}) {
+  const { session } = useSession();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const canCancel =
+    ["PENDING", "CONFIRMED"].includes(r.status) &&
+    new Date(r.slot.startsAt) > new Date();
+  async function cancel() {
+    setBusy(true);
+    setError("");
+    try {
+      await request(`/my/requests/${r.id}/cancel`, session?.access_token, {
+        method: "POST",
+      });
+      setConfirming(false);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+    // Also after an error: the status may have changed in the meantime.
+    onChanged();
+  }
   const underReview = ["DRAFT", "PENDING_REVIEW", "REJECTED"].includes(
     r.property.status,
   );
@@ -753,6 +781,32 @@ function PersonalRequestCard({ value: r }: { value: PersonalRequest }) {
         {r.message && (
           <p className="personal-message">Vaše sporočilo: {r.message}</p>
         )}
+        {canCancel && (
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => {
+              setError("");
+              setConfirming(true);
+            }}
+          >
+            <X size={16} />
+            Prekliči ogled
+          </button>
+        )}
+        <ConfirmDialog
+          open={confirming}
+          onClose={() => setConfirming(false)}
+          onConfirm={cancel}
+          title="Preklic ogleda"
+          description="Za ta termin pozneje ne boste mogli oddati nove zahteve."
+          confirmLabel="Da, prekliči ogled"
+          cancelLabel="Nazaj"
+          busy={busy}
+          danger
+        >
+          {error && <Notice tone="error">{error}</Notice>}
+        </ConfirmDialog>
       </div>
     </article>
   );
@@ -855,7 +909,11 @@ export function MyViewings() {
       ) : shown.length ? (
         <div className="personal-request-list">
           {shown.map((r) => (
-            <PersonalRequestCard key={r.id} value={r} />
+            <PersonalRequestCard
+              key={r.id}
+              value={r}
+              onChanged={data.reload}
+            />
           ))}
         </div>
       ) : (

@@ -78,3 +78,4 @@ Nova funkcionalnost: najprej `spec.md`, nato `plan.md` (počakaj na pregled), `t
 - **Hook:** po vsakem urejanju `.ts`/`.tsx` se zažene `eslint --fix` (`.claude/hooks/lint.mjs`); napake popravi takoj.
 - **Skills** (`.claude/skills/`): `add-api-endpoint` za novo končno točko, `write-tests` za teste.
 - **MCP** (`.mcp.json`): Playwright za preverjanje vmesnika v brskalniku, proti lokalnemu `npm run dev`.
+  Uporablja Firefox; enkratna namestitev: `npx -y @playwright/mcp@latest install-browser firefox`.

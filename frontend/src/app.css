@@ -3092,6 +3092,9 @@ button.table-action {
   color: #616a58;
   margin: 13px 0 0;
 }
+.personal-request-body > .button {
+  margin-top: 16px;
+}
 .property-selector {
   display: flex;
   align-items: center;
