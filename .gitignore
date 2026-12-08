@@ -40,3 +40,4 @@ supabase/.branches/
 .vercel
 .env*
 .playwright-mcp/
+!.env.example

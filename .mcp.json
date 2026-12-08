@@ -3,6 +3,10 @@
     "playwright": {
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest", "--browser", "firefox"]
+    },
+    "domora": {
+      "command": "node",
+      "args": ["--env-file-if-exists=mcp-server/.env", "--import", "tsx", "mcp-server/src/index.ts"]
     }
   }
 }

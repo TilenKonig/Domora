@@ -1,7 +1,8 @@
 # Domora – navodila za agenta
 
 Spletna aplikacija za oglaševanje nepremičnin in usklajevanje ogledov.
-npm workspaces: `backend` (Express 5, TypeScript, Prisma, Supabase) in `frontend` (React 19, Vite).
+npm workspaces: `backend` (Express 5, TypeScript, Prisma, Supabase), `frontend` (React 19, Vite) in
+`mcp-server` (MCP strežnik nad API-jem backenda).
 
 ## Ukazi (v korenu repozitorija, Node 22)
 
@@ -32,6 +33,8 @@ testov ne briši in pravil linterja ne izklapljaj, da bi šlo skozi.
 - `backend/src/viewings.ts` – termini, zahteve za ogled, zaključek oglasa
 - `backend/prisma/` – shema in SQL migracije
 - `backend/tests/` – `*.test.ts` (brez baze), `mvp.*.ts` (prava baza)
+- `mcp-server/src/` – `server.ts` (orodja in vir), `api.ts` (prijava in klici API); glej `mcp-server/README.md`.
+  Ob spremembi API poti, ki jih kliče, posodobi tudi njega.
 - `frontend/src/` – `App.tsx` (poti), `Listings.tsx`, `Viewings.tsx`, `Dashboard.tsx`, `session.tsx`
   (seja in `request()`), `ui.tsx` (skupne komponente); testi so poleg kode (`*.test.tsx`)
 
@@ -77,5 +80,7 @@ Nova funkcionalnost: najprej `spec.md`, nato `plan.md` (počakaj na pregled), `t
 
 - **Hook:** po vsakem urejanju `.ts`/`.tsx` se zažene `eslint --fix` (`.claude/hooks/lint.mjs`); napake popravi takoj.
 - **Skills** (`.claude/skills/`): `add-api-endpoint` za novo končno točko, `write-tests` za teste.
+- **MCP domora** (`.mcp.json`): uporaba aplikacije prek API-ja; potrebuje `npm run dev` in `mcp-server/.env`.
+  Orodja za pisanje (`request_viewing`, `cancel_viewing_request`) kliči šele po potrditvi uporabnika.
 - **MCP** (`.mcp.json`): Playwright za preverjanje vmesnika v brskalniku, proti lokalnemu `npm run dev`.
   Uporablja Firefox; enkratna namestitev: `npx -y @playwright/mcp@latest install-browser firefox`.
