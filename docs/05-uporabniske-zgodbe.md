@@ -300,6 +300,15 @@
 4. KO je oglas zaključen, MORA sistem vse njegove prihodnje čakajoče in potrjene oglede preklicati s statusom zahtev `CANCELLED`.
 5. ČE zaključek zahteva uporabnik, ki ni lastnik, ali oglas ni `PUBLISHED`, POTEM MORA sistem spremembo zavrniti.
 
+## US-22 – Primerjava nepremičnin (po MVP)
+
+**Povezana funkcionalnost:** F09  
+**Uporabniška vloga:** obiskovalec
+
+**Uporabniška zgodba:** Kot obiskovalec želim primerjati do tri nepremičnine z istim namenom, da se lažje odločim.
+
+Sprejemni kriteriji so v [specifikaciji 002](specs/002-primerjava-oglasov/spec.md).
+
 ## Odločitve za implementacijo
 
 Dogovorjene nastavitve in uporabljene privzete vrednosti:
