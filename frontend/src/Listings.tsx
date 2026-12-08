@@ -50,6 +50,7 @@ import {
   number,
   statusLabels,
 } from "./ui";
+import { CompareBar } from "./Compare";
 export { useResource } from "./data";
 export type { Listing } from "./data";
 export const labels = statusLabels;
@@ -186,6 +187,7 @@ export function Catalog() {
   const [drawer, setDrawer] = useState(false);
   const [sort, setSort] = useState("default");
   const compact = useCompact();
+  const [selected, setSelected] = useState<Listing[]>([]);
   const data = useResource<Listing[]>(`/properties?${params}`);
   const sorted = useMemo(() => {
     const items = [...(data.value || [])];
@@ -412,6 +414,7 @@ export function Catalog() {
               </button>
             </div>
           )}
+          <CompareBar selected={selected} onClear={() => setSelected([])} />
           {data.error ? (
             <Notice tone="error" onRetry={data.reload}>
               {data.error}
@@ -420,9 +423,37 @@ export function Catalog() {
             <Loading cards label="Nalaganje ponudb …" />
           ) : sorted.length ? (
             <div className="property-grid search-grid">
-              {sorted.map((p) => (
-                <PropertyCard key={p.id} listing={p} />
-              ))}
+              {sorted.map((p) => {
+                const checked = selected.some((s) => s.id === p.id);
+                const blocked = checked
+                  ? ""
+                  : selected.length >= 3
+                    ? "največ trije oglasi"
+                    : selected[0] && selected[0].listingType !== p.listingType
+                      ? "drug namen"
+                      : "";
+                return (
+                  <div className="compare-item" key={p.id}>
+                    <PropertyCard listing={p} />
+                    <label className="compare-toggle">
+                      <input
+                        type="checkbox"
+                        aria-label={`Primerjaj: ${p.title}`}
+                        checked={checked}
+                        disabled={!!blocked}
+                        onChange={() =>
+                          setSelected(
+                            checked
+                              ? selected.filter((s) => s.id !== p.id)
+                              : [...selected, p],
+                          )
+                        }
+                      />
+                      Primerjaj {blocked && <small>({blocked})</small>}
+                    </label>
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <EmptyState
