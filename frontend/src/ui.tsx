@@ -273,6 +273,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Potrdi",
+  cancelLabel = "Prekliči",
   busy = false,
   danger = false,
   children,
@@ -283,6 +284,7 @@ export function ConfirmDialog({
   title: string;
   description: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   busy?: boolean;
   danger?: boolean;
   children?: ReactNode;
@@ -298,7 +300,7 @@ export function ConfirmDialog({
           onClick={onClose}
           disabled={busy}
         >
-          Prekliči
+          {cancelLabel}
         </button>
         <button
           type="button"

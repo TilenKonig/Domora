@@ -175,6 +175,31 @@ nameščeni Microsoft Edge; na drugih sistemih pred prvo uporabo izvedi
 
 Pregled preverjanja vseh zgodb je v [preverjanju MVP](docs/08-preverjanje-mvp.md).
 
+## Agentno programiranje
+
+Projekt je pripravljen za [Claude Code](https://claude.com/claude-code). V korenu repozitorija
+(po `npm ci && npm run db:generate -w backend`) zaženi:
+
+```bash
+claude
+```
+
+Agent navodila prebere samodejno. Ob prvem zagonu potrdi MCP strežnik iz `.mcp.json`;
+povezavo preveriš z ukazom `/mcp`.
+Playwright MCP uporablja Firefox, ki ga enkrat namestiš z
+`npx -y @playwright/mcp@latest install-browser firefox`.
+
+| Datoteka | Vsebina |
+|---|---|
+| [AGENTS.md](AGENTS.md) | ukazi, struktura, konvencije, omejitve (glavna navodila) |
+| [CLAUDE.md](CLAUDE.md) | uvozi `AGENTS.md` |
+| [.claude/skills/add-api-endpoint](.claude/skills/add-api-endpoint/SKILL.md) | postopek za novo API končno točko |
+| [.claude/skills/write-tests](.claude/skills/write-tests/SKILL.md) | konvencije testov |
+| [.claude/settings.json](.claude/settings.json) | prepovedi, potrditve in registracija hooka |
+| [.claude/hooks/lint.mjs](.claude/hooks/lint.mjs) | `eslint --fix` po urejanju `.ts`/`.tsx` |
+| [.mcp.json](.mcp.json) | Playwright MCP za preverjanje vmesnika |
+| [docs/specs/](docs/specs/) | specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`) |
+
 ## Predvidene tehnologije
 
 | Področje | Tehnologije |

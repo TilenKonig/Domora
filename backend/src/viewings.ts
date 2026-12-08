@@ -174,6 +174,35 @@ export function createViewingsRouter(deps: ApiDependencies) {
     if (!value) throw new HttpError(404, "Zahteva ne obstaja.");
     res.json(requestView(value));
   });
+  router.post("/my/requests/:id/cancel", async (req, res) => {
+    const user = viewer(res, ["SEEKER", "ADVERTISER"]);
+    const where = { id: id(req.params.id), seekerId: user.id };
+    const found = await deps.db.viewingRequest.findFirst({
+      where,
+      select: { slot: { select: { propertyId: true } } },
+    });
+    if (!found) throw new HttpError(404, "Zahteva ne obstaja.");
+    res.json(
+      await lockedProperty(deps, found.slot.propertyId, async (tx) => {
+        // Read again under the lock: the advertiser may have just decided.
+        const value = await tx.viewingRequest.findFirst({
+          where,
+          include: { slot: true },
+        });
+        const now = new Date();
+        if (
+          !value ||
+          !["PENDING", "CONFIRMED"].includes(value.status) ||
+          value.slot.startsAt <= now
+        )
+          throw new HttpError(409, "Tega ogleda ni več mogoče preklicati.");
+        return tx.viewingRequest.update({
+          where: { id: value.id },
+          data: { status: "CANCELLED", decidedAt: now },
+        });
+      }),
+    );
+  });
   router.get("/properties/:id/requests", async (req, res) => {
     viewer(res, ["ADVERTISER"]);
     const p = await deps.db.property.findUnique({
