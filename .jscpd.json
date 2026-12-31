@@ -1,0 +1,12 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "format": ["typescript", "tsx", "javascript", "css"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/test-results/**",
+    "**/megalinter-reports/**"
+  ]
+}

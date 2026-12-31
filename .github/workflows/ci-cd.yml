@@ -113,6 +113,34 @@ jobs:
           } > comment.md
           gh pr comment "$PR" --body-file comment.md
 
+  # Pull requests only, like e2e. MegaLinter posts its own comment on the PR.
+  megalinter:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write # result comment
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to compare the changes with main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci # eslint.config.mjs imports its plugins from node_modules
+      - uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: megalinter-reports
+          path: megalinter-reports
+          if-no-files-found: ignore
+
   deploy:
     needs: [lint, build, test]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'

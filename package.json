@@ -17,6 +17,7 @@
     "test:browser": "npm run test:browser -w backend",
     "test:e2e": "playwright test",
     "supabase": "npx --yes supabase@3.8.0",
+    "megalinter": "npx --yes mega-linter-runner@10.2.0 --release v10.2.0 --flavor javascript --user-map",
     "db:deploy": "npm run db:deploy -w backend",
     "db:test": "npm run db:test -w backend",
     "db:status": "npm run db:status -w backend"
@@ -32,6 +33,7 @@
     "typescript-eslint": "^8.73.0"
   },
   "overrides": {
-    "deepmerge-ts": "^8.0.0"
+    "deepmerge-ts": "^8.0.0",
+    "effect": "^3.22.1"
   }
 }

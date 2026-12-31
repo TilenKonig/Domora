@@ -1,0 +1,22 @@
+{
+  "backend/src/registration.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "frontend/src/App.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "frontend/src/Listings.tsx": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "frontend/src/Viewings.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  }
+}
