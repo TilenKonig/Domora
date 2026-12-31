@@ -17,6 +17,15 @@ Workflow `.github/workflows/ci-cd.yml` se sproži ob PR v `main` in ob pushu na 
 
 Zaščita veje `main` zahteva uspešne `lint`, `build` in `test`.
 
+Ločena workflowa preverjata delo z agenti:
+
+- **`agent-scan.yml`**: ob PR, ki spremeni skill ali `.mcp.json`, Snyk Agent Scan pregleda `.claude/skills` in
+  `.mcp.json`. Strežnikov MCP ne zažene. Rezultat je komentar k PR. Potrebuje secret `SNYK_TOKEN`.
+- **`spec-adr-review.md`** ([GitHub Agentic Workflows](https://github.github.com/gh-aw/)): po združitvi PR v `main`
+  agent primerja spremembe s specifikacijami in ADR-ji. Povzetek doda kot komentar k PR, za odstopanja odpre issue.
+  Potrebuje secret `COPILOT_GITHUB_TOKEN` in vklopljene Issues. Za poljuben združen PR ga zaženeš v zavihku Actions.
+  Po spremembi datoteke poženi `gh aw compile` (razširitev `github/gh-aw`) in commitaj tudi `spec-adr-review.lock.yml`.
+
 ## O projektu
 
 Domora je spletna aplikacija za oglaševanje nepremičnin in usklajevanje ogledov. Iskalci pregledujejo oglase in zaprosijo za ogled, oglaševalci upravljajo oglase in termine, administrator pa pred objavo preveri oglase.

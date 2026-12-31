@@ -1,0 +1,63 @@
+name: Agent scan
+
+# Runs only when the scanned agent configuration changes. Do not make it a
+# required check: on other pull requests it never starts and would block them.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/SKILL.md"
+      - ".claude/skills/**"
+      - ".mcp.json"
+      - ".github/mcp.json"
+      - ".github/workflows/agent-scan.yml"
+
+jobs:
+  agent-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # result comment
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # No terminal input means every MCP server is declined, so a pull request
+      # cannot start its own commands here. That is why --ci is not used: it
+      # requires --dangerously-run-mcp-servers.
+      - name: Scan skills and MCP configuration
+        id: scan
+        shell: bash # enables pipefail, so tee does not hide a failed scan
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          NO_COLOR: 1
+          COLUMNS: 120
+        run: |
+          targets=(.claude/skills .mcp.json)
+          if [ -f .github/mcp.json ]; then targets+=(.github/mcp.json); fi
+          pipx run snyk-agent-scan==0.7.5 scan "${targets[@]}" < /dev/null 2>&1 | tee scan.txt
+      - name: Comment results on the PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          OUTCOME: ${{ steps.scan.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "## Varnostni pregled konfiguracije agenta (Snyk Agent Scan)"
+            echo
+            if [ "$OUTCOME" = success ]; then echo "Pregled je končan, ugotovitve so spodaj."; else echo "❌ Pregled ni uspel."; fi
+            echo
+            echo "Commit $SHA · [zagon]($RUN_URL)"
+            if [ -f scan.txt ]; then
+              echo
+              echo '```text'
+              tail -c 50000 scan.txt
+              echo '```'
+            fi
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md
