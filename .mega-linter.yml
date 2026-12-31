@@ -1,0 +1,31 @@
+# Runs on pull requests (job megalinter in .github/workflows/ci-cd.yml).
+# Locally: npm run megalinter
+ENABLE_LINTERS:
+  - TYPESCRIPT_ES # .ts
+  - TSX_ESLINT # .tsx
+  - COPYPASTE_JSCPD
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+# ESLint checks only files changed since main. jscpd, Semgrep and Trivy always
+# scan the whole project: duplicates and dependencies are not tied to one file.
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+APPLY_FIXES: none
+GITHUB_STATUS_REPORTER: false # the job result and the PR comment are enough
+
+TYPESCRIPT_ES_CONFIG_FILE: eslint.config.mjs
+TSX_ESLINT_CONFIG_FILE: eslint.config.mjs
+
+REPOSITORY_SEMGREP_RULESETS:
+  - p/typescript
+  - p/react
+  - p/expressjs
+  - p/nodejs
+  - p/security-audit
+  - p/secrets
+  - .semgrep.yml
+REPOSITORY_SEMGREP_ARGUMENTS: --metrics=off
+
+# Lower severities stay visible in npm audit, but do not block a merge.
+REPOSITORY_TRIVY_ARGUMENTS: --severity HIGH,CRITICAL

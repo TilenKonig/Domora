@@ -14,6 +14,7 @@ npm workspaces: `backend` (Express 5, TypeScript, Prisma, Supabase), `frontend` 
 | Testi (vse) | `npm test` |
 | Testi backend / frontend | `npm test -w backend` / `npm test -w frontend` |
 | E2E testi (potrebujejo Docker) | `npm run supabase -- start`, nato `npm run test:e2e` |
+| Analiza kode (potrebuje Docker) | `npm run megalinter` |
 | Gradnja in preverjanje tipov | `npm run build` |
 
 Zagon potrebuje `.env` v korenu (vzorec `.env.example`). Datoteke `.env` ne beri; če manjka, povej uporabniku.
@@ -24,7 +25,7 @@ Supabase bazi**. Zaženi jih samo, ko uporabnik to izrecno potrdi.
 ## Pred oddajo spremembe (obvezno)
 
 Požene `npm run lint`, `npm test` in `npm run build`. Vsi morajo uspeti. Če kaj pade, to povej z izpisom;
-testov ne briši in pravil linterja ne izklapljaj, da bi šlo skozi.
+testov ne briši in pravil linterja ne izklapljaj, da bi šlo skozi. V `eslint-suppressions.json` ne dodajaj novih izjem.
 
 ## Struktura
 

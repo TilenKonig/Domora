@@ -1,0 +1,30 @@
+# Security rules for our stack that the public Semgrep packs miss.
+rules:
+  - id: prisma-raw-unsafe
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      $queryRawUnsafe and $executeRawUnsafe allow SQL injection. Use the tagged
+      templates $queryRaw`...` and $executeRaw`...`, which bind parameters.
+    pattern-either:
+      - pattern: $DB.$queryRawUnsafe(...)
+      - pattern: $DB.$executeRawUnsafe(...)
+  - id: node-child-process-dynamic-command
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A command built from variables allows command injection. Use execFile with
+      an argument array.
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              import { exec } from "node:child_process";
+              ...
+          - pattern-inside: |
+              import { execSync } from "node:child_process";
+              ...
+      - pattern-either:
+          - pattern: exec(...)
+          - pattern: execSync(...)
+      - pattern-not: exec("...", ...)
+      - pattern-not: execSync("...", ...)

@@ -12,7 +12,8 @@ Workflow `.github/workflows/ci-cd.yml` se sproži ob PR v `main` in ob pushu na 
 2. **build**: `npm ci` (npm cache), `prisma generate`, gradnja frontenda in backenda. `dist/` obeh se shrani kot artefakt.
 3. **test**: vitest (frontend) in `node --test` (backend) s pokritostjo. Poročilo je artefakt `coverage`.
 4. **e2e**: samo ob PR. Pet Playwright testov (`e2e/`) proti lokalnemu Supabase v Dockerju. Izpis se doda kot komentar k PR; ob padcu se videoposnetki shranijo kot artefakt `e2e-videos`, povezava do njega pa je v komentarju.
-5. **deploy**: samo ob pushu na `main` in po uspešnih `lint`, `build`, `test`. Okolje `production`. Frontend (artefakt iz `build`) gre na Vercel, backend na Render prek deploy hooka.
+5. **megalinter**: samo ob PR. Analiza kode in odvisnosti (`.mega-linter.yml`). Rezultat je komentar k PR, podrobnosti so v artefaktu `megalinter-reports`.
+6. **deploy**: samo ob pushu na `main` in po uspešnih `lint`, `build`, `test`. Okolje `production`. Frontend (artefakt iz `build`) gre na Vercel, backend na Render prek deploy hooka.
 
 Zaščita veje `main` zahteva uspešne `lint`, `build` in `test`.
 
@@ -168,6 +169,27 @@ npm run supabase -- stop
 ```
 
 Videoposnetki neuspelih testov so v `test-results/`.
+
+### Analiza kode (MegaLinter)
+
+| Orodje | Kaj preverja | Nastavitve |
+|---|---|---|
+| ESLint | napake, neuporabljena koda, kompleksnost (največ 20), bližnjice agentov | `eslint.config.mjs` |
+| jscpd | podvojena koda, prag 3 % | `.jscpd.json` |
+| Semgrep | varnost kode: javna pravila in lastna za Prismo ter `child_process` | `.semgrep.yml` |
+| Trivy | znane ranljivosti v odvisnostih, visoke in kritične | `.mega-linter.yml` |
+
+ESLint preveri samo datoteke, spremenjene glede na `main`. Druga orodja vedno pregledajo cel projekt.
+Bližnjice agentov, ki jih ESLint zavrne: prazen `catch`, `throw new Error("Not implemented")`,
+`test.only`/`test.skip` in `@ts-ignore`.
+
+```bash
+npm run megalinter                                    # commitane spremembe, kot v CI
+npm run megalinter -- -e VALIDATE_ALL_CODEBASE=true   # vse, tudi necommitane
+```
+
+Potreben je Docker. Poročila so v `megalinter-reports/`. Obstoječe funkcije nad mejo kompleksnosti so v
+`eslint-suppressions.json`; ko katero poenostaviš, poženi `npx eslint . --prune-suppressions`.
 
 ## Preizkus celotnega MVP
 
