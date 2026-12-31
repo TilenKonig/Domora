@@ -36,6 +36,7 @@ testov ne briši in pravil linterja ne izklapljaj, da bi šlo skozi. V `eslint-s
 - `backend/prisma/` – shema in SQL migracije
 - `backend/tests/` – `*.test.ts` (brez baze), `mvp.*.ts` (prava baza)
 - `e2e/`, `playwright.config.ts` – E2E testi v brskalniku proti lokalnemu Supabase (`supabase/config.jsonc`, ADR 0008)
+- `.github/workflows/spec-adr-review.md` – agentni pregled skladnosti; `.lock.yml` je ustvarjen, ne urejaj ga ročno (`gh aw compile`)
 - `mcp-server/src/` – `server.ts` (orodja in vir), `api.ts` (prijava in klici API); glej `mcp-server/README.md`.
   Ob spremembi API poti, ki jih kliče, posodobi tudi njega.
 - `frontend/src/` – `App.tsx` (poti), `Listings.tsx`, `Viewings.tsx`, `Dashboard.tsx`, `session.tsx`
